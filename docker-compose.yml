@@ -1,0 +1,138 @@
+# ============================================================================
+# DOCKER COMPOSE CONFIGURATION
+# ============================================================================
+# Конфигурация для локальной разработки и тестирования ML API
+# ============================================================================
+
+version: '3.8'
+
+services:
+  # --------------------------------------------------------------------------
+  # ML API Service
+  # --------------------------------------------------------------------------
+  ml-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ml-api-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=info
+      - ENVIRONMENT=development
+    volumes:
+      # Mount исходного кода для hot-reload во время разработки
+      - ./src:/app/src
+      - ./api:/app/api
+      - ./logs:/app/logs
+    networks:
+      - ml-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # --------------------------------------------------------------------------
+  # Development Service (для разработки с hot-reload)
+  # --------------------------------------------------------------------------
+  ml-api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ml-api-dev
+    command: >
+      uvicorn api.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+      --log-level debug
+    ports:
+      - "8001:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=debug
+      - ENVIRONMENT=development
+    volumes:
+      # Mount всех файлов для live reload
+      - ./src:/app/src
+      - ./api:/app/api
+      - ./tests:/app/tests
+      - ./logs:/app/logs
+    networks:
+      - ml-network
+    profiles:
+      - dev
+
+  # --------------------------------------------------------------------------
+  # Test Runner Service
+  # --------------------------------------------------------------------------
+  ml-api-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ml-api-test
+    command: pytest tests/ -v --cov=src --cov=api --cov-report=html --cov-report=term
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=test
+    volumes:
+      - ./src:/app/src
+      - ./api:/app/api
+      - ./tests:/app/tests
+      - ./htmlcov:/app/htmlcov
+    networks:
+      - ml-network
+    profiles:
+      - test
+
+# ----------------------------------------------------------------------------
+# Networks
+# ----------------------------------------------------------------------------
+networks:
+  ml-network:
+    driver: bridge
+    name: ml-api-network
+
+# ----------------------------------------------------------------------------
+# Volumes (опционально, для персистентности данных)
+# ----------------------------------------------------------------------------
+volumes:
+  logs:
+    name: ml-api-logs
+
+# ============================================================================
+# ИНСТРУКЦИИ ПО ИСПОЛЬЗОВАНИЮ
+# ============================================================================
+#
+# Запуск production сервиса:
+#   docker-compose up ml-api
+#
+# Запуск в фоновом режиме:
+#   docker-compose up -d ml-api
+#
+# Запуск development сервиса с hot-reload:
+#   docker-compose --profile dev up ml-api-dev
+#
+# Запуск тестов:
+#   docker-compose --profile test up ml-api-test
+#
+# Сборка образа:
+#   docker-compose build
+#
+# Просмотр логов:
+#   docker-compose logs -f ml-api
+#
+# Остановка всех сервисов:
+#   docker-compose down
+#
+# Остановка с удалением volumes:
+#   docker-compose down -v
+#
+# Запуск всех сервисов (включая profiles):
+#   docker-compose --profile dev --profile test up
+#
+# ============================================================================

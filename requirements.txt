@@ -1,0 +1,57 @@
+# ============================================================================
+# PRODUCTION DEPENDENCIES
+# ============================================================================
+
+# FastAPI Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Machine Learning
+scikit-learn==1.3.2
+numpy==1.26.3
+
+# HTTP Client (для тестирования и интеграций)
+httpx==0.26.0
+
+# ============================================================================
+# DEVELOPMENT DEPENDENCIES
+# ============================================================================
+
+# Testing
+pytest==7.4.4
+pytest-cov==4.1.0
+pytest-asyncio==0.23.3
+
+# Code Quality
+black==24.1.1
+flake8==7.0.0
+isort==5.13.2
+mypy==1.8.0
+
+# Documentation
+mkdocs==1.5.3
+mkdocs-material==9.5.3
+
+# ============================================================================
+# DEPLOYMENT DEPENDENCIES
+# ============================================================================
+
+# ASGI Server
+gunicorn==21.2.0
+
+# Environment Variables
+python-dotenv==1.0.1
+
+# Logging
+python-json-logger==2.0.7
+
+# ============================================================================
+# OPTIONAL: AZURE SDK (раскомментируйте при необходимости)
+# ============================================================================
+
+# azure-identity==1.15.0
+# azure-keyvault-secrets==4.7.0
+# azure-storage-blob==12.19.0
+# azure-monitor-opentelemetry==1.2.0

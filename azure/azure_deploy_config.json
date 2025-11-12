@@ -1,0 +1,85 @@
+{
+  "deployment": {
+    "name": "ml-inference-api",
+    "description": "ML Model Inference API for Iris Classification",
+    "version": "1.0.0"
+  },
+  "azure": {
+    "subscription_id": "YOUR_SUBSCRIPTION_ID",
+    "resource_group": "ml-api-rg",
+    "location": "eastus",
+    "environment": "production"
+  },
+  "app_service": {
+    "name": "ml-fastapi-demo",
+    "plan": {
+      "name": "ml-api-plan",
+      "sku": "B1",
+      "tier": "Basic",
+      "os": "Linux"
+    },
+    "runtime": {
+      "type": "container",
+      "image": "DOCKER|<registry-name>.azurecr.io/ml-inference-api:latest"
+    },
+    "settings": {
+      "WEBSITES_PORT": "8000",
+      "WEBSITES_CONTAINER_START_TIME_LIMIT": "600",
+      "DOCKER_ENABLE_CI": "true",
+      "SCM_DO_BUILD_DURING_DEPLOYMENT": "false"
+    }
+  },
+  "container_registry": {
+    "name": "mlApiRegistry",
+    "sku": "Basic",
+    "admin_enabled": true
+  },
+  "container_instance": {
+    "name": "ml-api-container",
+    "cpu_cores": 1,
+    "memory_gb": 1.5,
+    "os_type": "Linux",
+    "restart_policy": "Always",
+    "ports": [8000]
+  },
+  "monitoring": {
+    "application_insights": {
+      "enabled": true,
+      "name": "ml-api-insights"
+    },
+    "log_analytics": {
+      "enabled": true,
+      "name": "ml-api-logs"
+    }
+  },
+  "networking": {
+    "public_access": true,
+    "cors": {
+      "allowed_origins": ["*"],
+      "allowed_methods": ["GET", "POST", "OPTIONS"],
+      "allowed_headers": ["*"]
+    }
+  },
+  "scaling": {
+    "min_instances": 1,
+    "max_instances": 3,
+    "rules": [
+      {
+        "metric": "CpuPercentage",
+        "threshold": 70,
+        "increase_count": 1
+      },
+      {
+        "metric": "MemoryPercentage",
+        "threshold": 80,
+        "increase_count": 1
+      }
+    ]
+  },
+  "deployment_options": {
+    "health_check_path": "/health",
+    "startup_probe_period": 60,
+    "liveness_probe_period": 30,
+    "readiness_probe_period": 10
+  }
+}
